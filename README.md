@@ -1,6 +1,7 @@
 # Experiment5 - WaveForge（STM32 + DAC0832 波形发生器）
 
 本仓库包含一套“波形发生器”实验工程：使用 `STM32F103R6` 通过 8 位并行总线驱动 `DAC0832` 输出模拟波形，并配套 `Proteus` 工程用于仿真验证。
+![alt text](docs/image/README/image-4.png)
 
 ## 目录
 
@@ -22,10 +23,10 @@
 - `TIM1` 作为 1 MHz 计数器，提供 `delay_us()` 微秒延时，控制采样输出速率
 - `STM32CubeIDE + HAL` 工程（包含 `CubeMX .ioc`），可直接编译生成 `hex/elf/bin`
 
-![alt text](docs/image.png)
-![alt text](docs/image-1.png)
-![alt text](docs/image-2.png)
-![alt text](docs/image-3.png)
+![alt text](docs/image/README/image.png)
+![alt text](docs/image/README/image-1.png)
+![alt text](docs/image/README/image-2.png)
+![alt text](docs/image/README/image-3.png)
 ## 快速开始
 
 ### 1) STM32 工程编译（STM32CubeIDE）
@@ -42,6 +43,7 @@
 
 1. 使用 Proteus 打开 `proteus/WaveForge.pdsprj`
 2. 将 MCU 的程序文件指向 `stm32/Debug/experiment5.hex`（如工程未自动关联）
+![alt text](docs/image/README/image-5.png)
 3. 运行仿真，使用按键 `KEY1~KEY4` 切换波形，在示波器/虚拟仪表上观察 DAC 输出
 
 ## 硬件/引脚说明（与代码一致）
