@@ -1,5 +1,9 @@
 # Experiment5 - WaveForge（STM32 + DAC0832 波形发生器）
-
+## 版本信息
+Proteus版本:8.17 SP2
+CubeIDE版本:2.0
+CubeMX版本:6.16.7
+## 简介
 本仓库包含一套“波形发生器”实验工程：使用 `STM32F103R6` 通过 8 位并行总线驱动 `DAC0832` 输出模拟波形，并配套 `Proteus` 工程用于仿真验证。
 ![alt text](docs/image/README/image-4.png)
 
