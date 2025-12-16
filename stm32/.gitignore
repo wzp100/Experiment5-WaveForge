@@ -1,0 +1,10 @@
+# 1) 忽略 debug 目录下所有内容
+debug/**
+
+# 2) 但允许 debug 目录本身（否则下面的规则不生效）
+!debug/
+
+# 3) 白名单：只保留 .hex
+!debug/**/*.hex
+
+.settings/

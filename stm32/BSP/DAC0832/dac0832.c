@@ -1,0 +1,192 @@
+#include "dac0832.h"
+#include "main.h"
+#include "delay.h"
+/// @brief sin������256����ֵ
+unsigned char code_sin[256]={  
+0x80, 0x83, 0x86, 0x89, 0x8c, 0x8f, 0x92, 0x95,         
+0x98, 0x9c, 0x9f, 0xa2, 0xa5, 0xa8, 0xab, 0xae,        
+0xb0, 0xb3, 0xb6, 0xb9, 0xbc, 0xbf, 0xc1, 0xc4,        
+0xc7, 0xc9, 0xcc, 0xce, 0xd1, 0xd3, 0xd5, 0xd8,        
+0xda, 0xdc, 0xde, 0xe0, 0xe2, 0xe4, 0xe6, 0xe8,        
+0xea, 0xec, 0xed, 0xef, 0xf0, 0xf2, 0xf3, 0xf4,        
+0xf6, 0xf7, 0xf8, 0xf9, 0xfa, 0xfb, 0xfc, 0xfc,        
+0xfd, 0xfe, 0xfe, 0xff, 0xff, 0xff, 0xff, 0xff,        
+0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xfe, 0xfe,        
+0xfd, 0xfc, 0xfc, 0xfb, 0xfa, 0xf9, 0xf8, 0xf7,        
+0xf6, 0xf5, 0xf3, 0xf2, 0xf0, 0xef, 0xed, 0xec,  
+0xea, 0xe8, 0xe6, 0xe4, 0xe3, 0xe1, 0xde, 0xdc,        
+0xda, 0xd8, 0xd6, 0xd3, 0xd1, 0xce, 0xcc, 0xc9,        
+0xc7, 0xc4, 0xc1, 0xbf, 0xbc, 0xb9, 0xb6, 0xb4,        
+0xb1, 0xae, 0xab, 0xa8, 0xa5, 0xa2, 0x9f, 0x9c,        
+0x99, 0x96, 0x92, 0x8f, 0x8c, 0x89, 0x86, 0x83,        
+0x80, 0x7d, 0x79, 0x76, 0x73, 0x70, 0x6d, 0x6a,        
+0x67, 0x64, 0x61, 0x5e, 0x5b, 0x58, 0x55, 0x52,        
+0x4f, 0x4c, 0x49, 0x46, 0x43, 0x41, 0x3e, 0x3b,        
+0x39, 0x36, 0x33, 0x31, 0x2e, 0x2c, 0x2a, 0x27,        
+0x25, 0x23, 0x21, 0x1f, 0x1d, 0x1b, 0x19, 0x17,        
+0x15, 0x14, 0x12, 0x10, 0x0f, 0x0d, 0x0c, 0x0b,        
+0x09, 0x08, 0x07, 0x06, 0x05, 0x04, 0x03, 0x03,        
+0x02, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00,        
+0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01,        
+0x02, 0x03, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,        
+0x09, 0x0a, 0x0c, 0x0d, 0x0e, 0x10, 0x12, 0x13,        
+0x15, 0x17, 0x18, 0x1a, 0x1c, 0x1e, 0x20, 0x23,        
+0x25, 0x27, 0x29, 0x2c, 0x2e, 0x30, 0x33, 0x35,        
+0x38, 0x3b, 0x3d, 0x40, 0x43, 0x46, 0x48, 0x4b,        
+0x4e, 0x51, 0x54, 0x57, 0x5a, 0x5d, 0x60, 0x63,        
+0x66, 0x69, 0x6c, 0x6f, 0x73, 0x76, 0x79, 0x7c
+};
+
+static uint8_t idx = 0;
+static uint8_t flag = 0;
+
+static inline void GPIO_WriteLow8(GPIO_TypeDef *GPIOx, uint8_t v)
+{
+    GPIOx->ODR = (GPIOx->ODR & 0xFF00) | v;
+}
+
+void Dac_Com(uint8_t data)
+{
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_1, GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_2, GPIO_PIN_RESET);
+
+    GPIO_WriteLow8(GPIOB, data);
+
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_1, GPIO_PIN_SET);
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_2, GPIO_PIN_SET);
+}
+
+void Wave_Generater(int opt)
+{
+    switch (opt)
+    {
+    case 1: // 0~255 锯齿
+        Dac_Com(idx++);
+        delay_us(39);
+        break;
+
+    case 2: // 三角
+        Dac_Com(idx);
+        if (!flag) { if (++idx == 255) flag = 1; }
+        else       { if (--idx == 0)   flag = 0; }
+        delay_us(19);
+        break;
+
+    case 3: // 方波
+        Dac_Com(flag ? 255 : 0);
+        flag ^= 1;
+        delay_us(500); // 这里随便举例，别用 i=255 来定周期
+        break;
+
+    case 4: // 正弦
+        Dac_Com(code_sin[idx++]);
+        delay_us(39);
+        break;
+
+    default:
+        break;
+    }
+}
+
+//uint16_t flag = 0,  j = 0;
+//uint8_t i = 0;
+///// @brief
+///// @param GPIOx
+///// @param cmd
+//void GPIO_WRCMD(GPIO_TypeDef *GPIOx, uint16_t cmd)
+//{
+//	GPIOB->ODR = (GPIOB->ODR & 0xFF00) | (cmd & 0x00FF);
+//}
+//
+///// @brief
+///// @param data
+//void Dac_Com(uint16_t data)
+//{
+//
+//    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_1, GPIO_PIN_RESET);
+//    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_2, GPIO_PIN_RESET);
+//    // GPIO_ResetBits(GPIOA, GPIO_Pin_1);
+//    // GPIO_ResetBits(GPIOA, GPIO_Pin_2);
+//
+//    GPIO_WRCMD(GPIOB, data);
+//    // GPIO_Write(GPIOB, data);
+//    // GPIO_SetBits(GPIOA, GPIO_Pin_1);
+//    // GPIO_SetBits(GPIOA, GPIO_Pin_2);
+//    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_1, GPIO_PIN_SET);
+//    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_2, GPIO_PIN_SET);
+//}
+//
+///// @brief
+///// @param
+//void Wave_Generater(int opt)
+//{
+//    switch (opt)
+//    {
+//    case 1:
+//        if (i < 256)
+//        {
+//            i++;
+//            Dac_Com(i);
+//            delay_us(39);
+//        }
+//        else
+//            i = 0;
+//        break;
+//    case 2:
+//        if (flag == 0)
+//        {
+//            i++;
+//            Dac_Com(i);
+//            delay_us(19);
+//            if (i == 255)
+//            {
+//                flag = 1;
+//            }
+//        }
+//        else
+//        {
+//            i--;
+//            Dac_Com(i);
+//            delay_us(19);
+//            if (i == 0)
+//            {
+//                flag = 0;
+//            }
+//        }
+//        break;
+//    case 3:
+//        if (flag == 0)
+//        {
+//            i++;
+//            Dac_Com(255);
+//            delay_us(19);
+//            if (i == 255)
+//            {
+//                flag = 1;
+//            }
+//        }
+//        else
+//        {
+//            i--;
+//            Dac_Com(0);
+//            delay_us(19);
+//            if (i == 0)
+//            {
+//                flag = 0;
+//            }
+//        }
+//        break;
+//    case 4:
+//        if (i < 255) {
+//            i++;
+//            Dac_Com(code_sin[i]);
+//            delay_us(39);
+//        }
+//        else
+//            i = 0;
+//        break;
+//
+//    default:
+//        break;
+//    }
+//}
